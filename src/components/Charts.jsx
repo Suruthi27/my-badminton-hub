@@ -1,17 +1,10 @@
-export function ShuttleLogo({ className = 'w-8 h-8' }) {
+export function ShuttleLogo({ className = 'w-10 h-10' }) {
     return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-            <rect width="36" height="36" rx="10" fill="#064E3B" />
-            <path
-                d="M11 25L15 21M15 21L13.5 11.5L24.5 22.5L15 21Z"
-                stroke="#A3E635"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            />
-            <path d="M16.5 13L23 19.5M19 10.5L25.5 17" stroke="#FFFFFF" strokeWidth="1.75" strokeLinecap="round" />
-            <circle cx="11.5" cy="24.5" r="2.75" fill="#A3E635" />
-        </svg>
+        <img
+            src="/logo.jpg"
+            alt="GameChanger4U Logo"
+            className={`${className} rounded-xl object-cover ring-1 ring-white/15 shadow-md shadow-cyan-500/20`}
+        />
     );
 }
 
@@ -29,12 +22,12 @@ export function SkillBarChart({ skills }) {
             {entries.map((item) => (
                 <div key={item.key}>
                     <div className="flex items-center justify-between text-xs font-medium mb-1">
-                        <span className="text-slate-700">{item.label}</span>
-                        <span className="font-semibold text-emerald-800">{item.value}/100</span>
+                        <span className="text-slate-300">{item.label}</span>
+                        <span className="font-semibold text-cyan-400">{item.value}/100</span>
                     </div>
-                    <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                    <div className="h-2.5 w-full rounded-full bg-slate-800 overflow-hidden">
                         <div
-                            className="h-full rounded-full bg-gradient-to-r from-emerald-700 to-lime-500"
+                            className="h-full rounded-full bg-gradient-to-r from-orange-500 via-amber-400 to-cyan-400"
                             style={{ width: `${item.value}%` }}
                         />
                     </div>
@@ -57,9 +50,15 @@ export function ProgressSparkChart({ values = [], labels = ['Jun', 'Jul', 'Aug',
 
     return (
         <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-32">
+            <defs>
+                <linearGradient id="gcLineGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#F97316" />
+                    <stop offset="100%" stopColor="#22D3EE" />
+                </linearGradient>
+            </defs>
             <polyline
                 fill="none"
-                stroke="#047857"
+                stroke="url(#gcLineGrad)"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -67,8 +66,8 @@ export function ProgressSparkChart({ values = [], labels = ['Jun', 'Jul', 'Aug',
             />
             {points.map((p, idx) => (
                 <g key={idx}>
-                    <circle cx={p.x} cy={p.y} r="4" fill="#FFFFFF" stroke="#047857" strokeWidth="2.5" />
-                    <text x={p.x} y={p.y - 9} textAnchor="middle" className="fill-emerald-900 text-[9px] font-semibold">
+                    <circle cx={p.x} cy={p.y} r="4" fill="#060918" stroke="#22D3EE" strokeWidth="2.5" />
+                    <text x={p.x} y={p.y - 9} textAnchor="middle" className="fill-amber-300 text-[9px] font-semibold">
                         {p.v}
                     </text>
                     <text x={p.x} y={height - 1} textAnchor="middle" className="fill-slate-400 text-[9px]">
