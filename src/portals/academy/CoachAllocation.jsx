@@ -5,7 +5,7 @@ import { useHubAuth } from '../../context/HubAuthContext';
 
 export default function CoachAllocation() {
     const { academyId } = useParams();
-    const { getAcademy, getAcademyBatches, getAcademyCoaches, setBatches, setCoaches, setPlayers } = useHubAuth();
+    const { getAcademy, getAcademyBatches, getAcademyCoaches, assignCoachToBatch, createCoach } = useHubAuth();
 
     const academy = getAcademy(academyId);
     const batches = getAcademyBatches(academy.id);
@@ -13,26 +13,17 @@ export default function CoachAllocation() {
     const [newCoach, setNewCoach] = useState({ name: '', role: '', email: '' });
     const [banner, setBanner] = useState('');
 
-    const handleAssign = (batchId, coachId) => {
+    const handleAssign = async (batchId, coachId) => {
         const coach = coaches.find((c) => c.id === coachId);
         if (!coach) return;
-        setBatches((prev) => prev.map((b) => (b.id === batchId ? { ...b, coachId: coach.id, coachName: coach.name } : b)));
-        setPlayers((prev) => prev.map((p) => (p.batchId === batchId ? { ...p, assignedCoachId: coach.id } : p)));
+        await assignCoachToBatch(batchId, coach);
     };
 
-    const handleCreateCoach = (e) => {
+    const handleCreateCoach = async (e) => {
         e.preventDefault();
         if (!newCoach.name.trim() || !newCoach.email.trim()) return;
-        const created = {
-            id: `coach-${Date.now()}`,
-            academyId: academy.id,
-            name: newCoach.name.trim(),
-            role: newCoach.role.trim() || 'Assistant Coach',
-            status: 'Active',
-            email: newCoach.email.trim(),
-        };
-        setCoaches((prev) => [...prev, created]);
-        setBanner(`Coach account created for ${created.name}.`);
+        const created = await createCoach({ ...newCoach, academyId: academy.id });
+        setBanner(`Coach account saved to database for ${created.name}.`);
         setNewCoach({ name: '', role: '', email: '' });
     };
 
@@ -46,11 +37,7 @@ export default function CoachAllocation() {
                             <div className="text-sm font-bold">{b.name}</div>
                             <div className="text-xs text-slate-500">{b.schedule}</div>
                         </div>
-                        <select
-                            value={b.coachId}
-                            onChange={(e) => handleAssign(b.id, e.target.value)}
-                            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold"
-                        >
+                        <select value={b.coachId || ''} onChange={(e) => handleAssign(b.id, e.target.value)} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold">
                             {coaches.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                         </select>
                     </div>
